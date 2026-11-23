@@ -25,9 +25,11 @@ import java.util.Scanner;
 import java.util.Set;
 import java.awt.Graphics;
 import javax.swing.JPanel; 
-
-public class Board extends JPanel {
-	
+import java.util.Random;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
+import javax.swing.JOptionPane;
+public class Board extends JPanel implements MouseListener {	
 	private BoardCell[][] grid;
 	private int numRows;
 	private int numColumns;
@@ -41,7 +43,15 @@ public class Board extends JPanel {
 	private List<String> weaponList = new ArrayList<>();
 	private List<Card> deck = new ArrayList<>();
 	private Solution solution;
-	
+	private GameControlPanel controlPanel;
+    private int currentPlayerIndex = -1;
+    private boolean humanMustFinish = false;
+    private Random rand = new Random();
+    private static final boolean DEBUG_MODE = false;
+
+    public void setControlPanel(GameControlPanel controlPanel) {
+        this.controlPanel = controlPanel;
+    }
 	// setters and getters for testing
 	
 	// sets a known solution for testing accusations
@@ -61,6 +71,7 @@ public class Board extends JPanel {
 	
 	// private constructor prevents creating multiple boards
 	private Board() {
+		addMouseListener(this);
 	}
 	
 	// returns the single instance of Board
@@ -82,6 +93,19 @@ public class Board extends JPanel {
 				loadLayoutConfig();
 				calcAdjacencies(); 
 				buildDeck();
+
+				// Reset turn state & mark initial player walkway positions as occupied
+				currentPlayerIndex = -1;
+				humanMustFinish = false;
+				if (DEBUG_MODE) {
+					rand = new Random(42);
+				}
+				for (Player p : players) {
+					BoardCell startCell = getCell(p.getRow(), p.getColumn());
+					if (!startCell.isRoom()) {
+						startCell.setOccupied(true);
+					}
+				}
 			}
 			// displays an error if either config files cannot be loaded
 			catch (FileNotFoundException | BadConfigFormatException e) {
@@ -559,43 +583,195 @@ public class Board extends JPanel {
 	// returns the adjacent cells for the given row and column
 	public Set<BoardCell> getAdjList(int row,int col) {
 		return grid[row][col].getAdjList();
-	} // NEW BELOW 
-	// draws board cells, room names,  players
+	} // NEW      
+	
+	// draws board cells, room names, players
 		@Override
 		protected void paintComponent(Graphics g) {
 			super.paintComponent(g);
-			if (grid== null|| numRows == 0|| numColumns == 0) {
+			if (grid == null || numRows == 0 || numColumns == 0) {
 				return;
 			}
 
 			// calculate square cell dimensions dynamically for window resizing
-			int cellWidth =getWidth() / numColumns;
-			int cellHeight =getHeight()/ numRows;
-			int cellSize = Math.min(cellWidth,cellHeight);
+			int cellWidth = getWidth() / numColumns;
+			int cellHeight = getHeight() / numRows;
+			int cellSize = Math.min(cellWidth, cellHeight);
 
 			// center the board inside the JPanel
-			int xOffset= (getWidth()- (cellSize *numColumns)) / 2;
-			int yOffset = (getHeight() - (cellSize *numRows)) / 2;
+			int xOffset =(getWidth() -(cellSize * numColumns)) / 2;
+			int yOffset = (getHeight() - (cellSize * numRows)) / 2;
 
 			// draw all board cells (walkways, rooms, closets, doorways)
-			for (int row = 0; row < numRows;row++) {
-				for (int col =0; col< numColumns; col++) {
-					grid[row][col].draw(g, cellSize,xOffset, yOffset);
+			for (int row= 0; row< numRows; row++) {
+				for (int col = 0; col < numColumns; col++) {
+					grid[row][col] .draw(g, cellSize, xOffset, yOffset);
 				}
 			}
 
 			// draw room names on top of drawn cells
-			for (int row = 0; row <numRows;row++) {
-				for (int col = 0; col< numColumns;col++) {
-					if (grid[row][col].isLabel()){
+			for (int row = 0; row < numRows; row++) {
+				for (int col = 0; col< numColumns; col++) {
+					if (grid[row][col].isLabel()) {
 						grid[row][col].drawName(g, cellSize, xOffset, yOffset);
 					}
 				}
 			}
 
 			// draw all players above board 
-			for (Player player: players) {
-				player.draw(g, cellSize,xOffset, yOffset);
+			for (int i = 0; i < players.size(); i++) {
+				Player player = players.get(i);
+				int sameCellCount = 0;
+				for (int j = 0; j < i; j++) {
+					if (players.get(j).getRow() == player.getRow()
+							&& players.get(j).getColumn()== player.getColumn()) {
+						sameCellCount++;
+					}
+				}
+				player.draw(g, cellSize, xOffset, yOffset, sameCellCount);
 			}
 		}
-}
+
+		// advances to the next player's turn (called after splash screen and on NEXT! click)
+		public void nextTurn() {
+			// Prevent the advancing if the human player hasn't completed their move
+			if (humanMustFinish) {
+				JOptionPane.showMessageDialog(
+					this,
+					"You must finish your turn before advancing!",
+					"Turn Incomplete",
+					JOptionPane.ERROR_MESSAGE
+				);
+				return;
+			}
+
+			// Advance to the next player in turn order
+			currentPlayerIndex= (currentPlayerIndex + 1) % players.size();
+			Player currentPlayer = players.get(currentPlayerIndex);
+
+			// Roll die (1-6) and update the control panel
+			int roll = rand.nextInt(6) + 1;
+			if (controlPanel != null) {
+				controlPanel.setTurn(currentPlayer, roll);
+			}
+
+			//  Calculate possible targets from the player's current cell
+			BoardCell startCell = getCell(currentPlayer.getRow(), currentPlayer.getColumn());
+			calcTargets(startCell, roll);
+
+			// Handle Human vs. Computer turn
+			if (currentPlayer instanceof HumanPlayer) {
+				if (targets.isEmpty()) {
+					JOptionPane.showMessageDialog(
+						this,
+						"No valid moves available for " + currentPlayer.getName() + ".",
+						"No Moves",
+						JOptionPane.INFORMATION_MESSAGE
+					);
+					humanMustFinish = false;
+					return;
+				}
+				humanMustFinish = true;
+				setTargetsHighlight(true);
+				repaint();
+			} 
+			else {
+				// Computer player turn
+				if (!targets.isEmpty()) {
+					ComputerPlayer cpu = (ComputerPlayer) currentPlayer;
+					BoardCell target = cpu.selectTarget(targets);
+					movePlayer(cpu, target);
+				}
+				repaint();
+			}
+		}
+
+		// highlights or unhighlights all cells in the current targets set (including full rooms)
+		private void setTargetsHighlight(boolean highlight) {
+			for (BoardCell target : targets) {
+				target.setTarget(highlight);
+				if (target.isRoomCenter()) {
+					char roomInitial = target.getInitial();
+					for (int r = 0; r < numRows; r++) {
+						for (int c = 0; c < numColumns; c++) {
+							if (grid[r][c].getInitial() == roomInitial) {
+								grid[r][c].setTarget(highlight);
+							}
+						}
+					}
+				}
+			}
+		}
+
+		// moves a player to destination and updates walkway occupancy flags
+		private void movePlayer(Player player, BoardCell destination) {
+			BoardCell oldCell = getCell(player.getRow(), player.getColumn());
+			if (!oldCell.isRoom()) {
+				oldCell.setOccupied(false);
+			}
+			player.setRow(destination.getRow());
+			player.setColumn(destination.getColumn());
+			if (!destination.isRoom()) {
+				destination.setOccupied(true);
+			}
+		}
+
+		@Override
+		public void mouseClicked(MouseEvent e) {
+			// Ignore board clicks when it is not the human player's turn to move
+			if (!humanMustFinish) {
+				return;
+			}
+
+			// Use the exact same cellSize and offsets as paintComponent
+			int cellWidth= getWidth()/numColumns;
+			int cellHeight=getHeight()/numRows;
+			int cellSize=Math.min(cellWidth,cellHeight);
+			int xOffset = (getWidth()- (cellSize * numColumns)) / 2;
+			int yOffset = (getHeight()- (cellSize * numRows)) / 2;
+
+			int clickedCol = (e.getX() - xOffset) / cellSize;
+			int clickedRow = (e.getY() - yOffset) / cellSize;
+
+			// Ignore clicks in the outer margin outside the board grid
+			if (!isValidCell(clickedRow, clickedCol)) {
+				return;
+			}
+
+			BoardCell clickedCell = getCell(clickedRow, clickedCol);
+			BoardCell chosenTarget = null;
+
+			// Check if the clicked cell is a direct target or belongs to a target room
+			if (targets.contains(clickedCell)) {
+				chosenTarget = clickedCell;
+			} else if (clickedCell.isRoom()) {
+				Room room = getRoom(clickedCell);
+				if (room != null && targets.contains(room.getCenterCell())) {
+					chosenTarget = room.getCenterCell();
+				}
+			}
+
+			// Invalid target -> show error dialog and keep waiting for a valid click
+			if (chosenTarget == null) {
+				JOptionPane.showMessageDialog(
+					this,
+					"Invalid target selected. Please select a highlighted square.",
+					"Invalid Move",
+					JOptionPane.ERROR_MESSAGE
+				);
+				return;
+			}
+
+			// Valid target -> move human, clear highlights, unlock NEXT! button
+			Player human = players.get(currentPlayerIndex);
+			movePlayer(human, chosenTarget);
+			setTargetsHighlight(false);
+			humanMustFinish = false;
+			repaint();
+		}
+
+		@Override public void mousePressed(MouseEvent e) {}
+		@Override public void mouseReleased(MouseEvent e) {}
+		@Override public void mouseEntered(MouseEvent e) {}
+		@Override public void mouseExited(MouseEvent e) {}
+	}

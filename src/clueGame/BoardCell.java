@@ -29,7 +29,15 @@ public class BoardCell {
     private Set<BoardCell> adjList;
     private boolean occupied = false;
     private Card roomCard; // used for testing target selection
+    private boolean isTarget = false;
 
+    public boolean isTarget() { // NEW
+        return isTarget;
+    }
+
+    public void setTarget(boolean isTarget) {
+        this.isTarget = isTarget;
+    }
     // main constructor used by Board layout loader
     public BoardCell(int row, int col, char initial) {
         this.row = row;
@@ -139,15 +147,18 @@ public class BoardCell {
     public void draw(Graphics g, int cellSize, int xOffset, int yOffset) {
         int x = xOffset + col * cellSize;
         int y = yOffset + row * cellSize;
-
-        // set the cell color based on its type
-        if (isWalkway()) {
+     // set the cell color based on its type
+        if (isTarget) {
+            g.setColor(Color.CYAN);
+        } else if (isWalkway()) {
             g.setColor(Color.LIGHT_GRAY);
         } else if (initial == 'X') {
             g.setColor(Color.DARK_GRAY);
         } else {
             g.setColor(new Color(180, 220, 180));
         }
+
+     
 
         // draw the cell
         g.fillRect(x, y, cellSize, cellSize);
@@ -234,6 +245,8 @@ public class BoardCell {
         // draw the room name
         g.setColor(Color.BLACK);
         g.drawString(roomName, x, y);
+        
+        
     }
     
     

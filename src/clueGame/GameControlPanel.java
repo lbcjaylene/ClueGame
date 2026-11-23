@@ -71,13 +71,19 @@ public class GameControlPanel extends JPanel {
         makeAccusationButton= new JButton("Make Accusation");
         nextPlayerButton = new JButton("NEXT!");
 
+  
+
+        // respond to NEXT! button clicks
+        nextPlayerButton.addActionListener(e -> Board.getInstance().nextTurn());
+
         // add all 4 sub-sections to the top panel from left to right
         panel.add(turnPanel);
         panel.add(rollPanel);
         panel.add(makeAccusationButton);
         panel.add(nextPlayerButton);
         return panel;
-    }
+    } 
+    
     
     // creates the bottom section containing the guess and guess result text fields
     private JPanel createBottomPanel() {

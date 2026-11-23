@@ -16,7 +16,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
-import java.awt.Color; // NEW 
+import java.awt.Color; 
 import java.awt.Graphics ; 
 
 public abstract class Player {
@@ -81,6 +81,30 @@ public abstract class Player {
 
     public int getColumn() {
         return column;
+    }
+    public void setRow(int row) {
+        this.row = row;
+    }
+
+    public void setColumn(int column) {
+        this.column = column;
+    }
+
+    public Color getAwtColor() {
+        return convertColor(color);
+    }
+
+    // Overloaded draw method to offset multiple players in the same room
+    public void draw(Graphics g, int cellSize, int xOffset, int yOffset, int sameCellIndex) {
+        int offsetShift = sameCellIndex * (cellSize / 4);
+        int x = xOffset + (column * cellSize) + offsetShift;
+        int y = yOffset + (row * cellSize);
+        int padding = Math.max(2, cellSize / 8);
+        int diameter = cellSize - 2 * padding;
+        g.setColor(convertColor(color));
+        g.fillOval(x + padding, y + padding, diameter, diameter);
+        g.setColor(Color.BLACK);
+        g.drawOval(x + padding, y + padding, diameter, diameter);
     }
 
     // disproves a suggestion using matching cards in the player's hand.
