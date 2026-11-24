@@ -1,3 +1,9 @@
+commit f14f2624e88f5f916eecb102e1e238647671098c
+Author: lbcjaylene <jayleneekhourn@gmail.com>
+Date:   Fri Nov 20 20:55:07 2026 -0700
+
+    added comments for drawRoom function
+
 commit e151f4f5760aec40897e3e3c474ed1c0c9d74b97
 Author: lbcjaylene <jayleneekhourn@gmail.com>
 Date:   Fri Nov 20 20:50:32 2026 -0700

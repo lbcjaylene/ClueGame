@@ -29,6 +29,7 @@ import java.util.Random;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import javax.swing.JOptionPane;
+
 public class Board extends JPanel implements MouseListener {	
 	private BoardCell[][] grid;
 	private int numRows;
@@ -97,16 +98,34 @@ public class Board extends JPanel implements MouseListener {
 				// Reset turn state & mark initial player walkway positions as occupied
 				currentPlayerIndex = -1;
 				humanMustFinish = false;
+				
+				// clear movement data when starting a new game
+				targets.clear();
+				visited.clear();
+				
 				if (DEBUG_MODE) {
 					rand = new Random(42);
 				}
+				// initialize player positions and walkway occupancy
 				for (Player p : players) {
-					BoardCell startCell = getCell(p.getRow(), p.getColumn());
-					if (!startCell.isRoom()) {
-						startCell.setOccupied(true);
-					}
+				    BoardCell startCell = getCell(p.getRow(), p.getColumn());
+
+				    // move players starting inside rooms to the room center
+				    if (startCell.isRoom()) {
+				        Room room = getRoom(startCell);
+
+				        if (room != null && room.getCenterCell() != null) {
+				            BoardCell center = room.getCenterCell();
+				            p.setRow(center.getRow());
+				            p.setColumn(center.getCol());
+				        }
+				    } else {
+				        // mark starting walkways as occupied
+				        startCell.setOccupied(true);
+				    }
 				}
 			}
+			
 			// displays an error if either config files cannot be loaded
 			catch (FileNotFoundException | BadConfigFormatException e) {
 				System.err.println("Error initializing board: " + e.getMessage());
@@ -634,7 +653,13 @@ public class Board extends JPanel implements MouseListener {
 
 		// advances to the next player's turn (called after splash screen and on NEXT! click)
 		public void nextTurn() {
-			// Prevent the advancing if the human player hasn't completed their move
+			
+			// do not process a turn if no players are loaded
+			if (players.isEmpty()) {
+			    return;
+			}
+			
+			// prevent the advancing if the human player hasn't completed their move
 			if (humanMustFinish) {
 				JOptionPane.showMessageDialog(
 					this,
@@ -710,7 +735,7 @@ public class Board extends JPanel implements MouseListener {
 				oldCell.setOccupied(false);
 			}
 			player.setRow(destination.getRow());
-			player.setColumn(destination.getColumn());
+			player.setColumn(destination.getCol());
 			if (!destination.isRoom()) {
 				destination.setOccupied(true);
 			}
@@ -732,6 +757,15 @@ public class Board extends JPanel implements MouseListener {
 
 			int clickedCol = (e.getX() - xOffset) / cellSize;
 			int clickedRow = (e.getY() - yOffset) / cellSize;
+			
+			// prevents division by zero and clicks outside the board
+			if (cellSize <= 0
+			        || e.getX() < xOffset
+			        || e.getY() < yOffset
+			        || e.getX() >= xOffset + cellSize * numColumns
+			        || e.getY() >= yOffset + cellSize * numRows) {
+			    return;
+			}
 
 			// Ignore clicks in the outer margin outside the board grid
 			if (!isValidCell(clickedRow, clickedCol)) {

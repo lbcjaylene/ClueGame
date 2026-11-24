@@ -11,6 +11,8 @@ package clueGame;
 
 import java.awt.BorderLayout;
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 
 public class ClueGame extends JFrame {
 
@@ -29,6 +31,9 @@ public class ClueGame extends JFrame {
         // Create the side and bottom panels
         GameControlPanel controlPanel =new GameControlPanel();
         CardsPanel cardsPanel = new CardsPanel();
+        
+        // connect the control panel to the board
+        board.setControlPanel(controlPanel);
 
         // Add panels to the JFrame
         add(board,BorderLayout.CENTER);
@@ -37,8 +42,25 @@ public class ClueGame extends JFrame {
     }
 
     public static void main(String[] args) {
-        ClueGame game = new ClueGame();
-        game.setLocationRelativeTo(null);
-        game.setVisible(true);
+    	SwingUtilities.invokeLater(() -> {
+    		ClueGame game = new ClueGame();
+            game.setLocationRelativeTo(null);
+            game.setVisible(true);
+            
+            // splash screen
+            
+            JOptionPane.showMessageDialog(
+            		game, "Welcome to Minecraft Clue!\n"
+            		+ "Select a highlighted location to move.\n"
+            		+ "Press NEXT! after completing your turn.\n",
+            		"Welcome to Clue",
+            		JOptionPane.INFORMATION_MESSAGE);
+            
+            // start the first player's turn 
+            Board.getInstance().nextTurn();
+    	});
+       
     }
 }
+
+
