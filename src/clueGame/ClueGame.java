@@ -9,10 +9,14 @@
 
 package clueGame;
 
+//import java.awt.BorderLayout;
+//import javax.swing.JFrame;
+
 import java.awt.BorderLayout;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
+import javax.swing.JOptionPane; 
 
 public class ClueGame extends JFrame {
 
@@ -35,6 +39,7 @@ public class ClueGame extends JFrame {
         // connect the control panel to the board
         board.setControlPanel(controlPanel);
 
+        board.setControlPanel(controlPanel); // NEW
         // Add panels to the JFrame
         add(board,BorderLayout.CENTER);
         add(controlPanel, BorderLayout.SOUTH);
@@ -60,6 +65,30 @@ public class ClueGame extends JFrame {
             Board.getInstance().nextTurn();
     	});
        
+        ClueGame game = new ClueGame();
+        game.setLocationRelativeTo(null);
+        game.setVisible(true);
+
+        // Find the human player's name for the splash screen
+        String humanName = "Player";
+        for (Player p : Board.getInstance().getPlayers()) {
+            if (p instanceof HumanPlayer) {
+                humanName = p.getName();
+                break;
+            }
+        }
+
+        // Display screen (blocks until OK is clicked)
+        JOptionPane.showMessageDialog(
+            game,
+            "You are " + humanName + ".\nCan you find the solution before the Computer players?",
+            "Welcome to Clue",
+            JOptionPane.INFORMATION_MESSAGE
+        );
+
+        // Process the first player's turn (Human)
+        Board.getInstance().nextTurn();
+>>>>>>> Stashed changes
     }
 }
 
