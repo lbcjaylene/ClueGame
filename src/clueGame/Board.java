@@ -604,6 +604,21 @@ public class Board extends JPanel implements MouseListener {
 		return grid[row][col].getAdjList();
 	} // NEW      
 	
+	// calculates the square cell size
+	private int getCellSize() {
+		return Math.min(getWidth() / numColumns,  getHeight() / numRows);
+	}
+	
+	// calculates the horizontal board offset
+	private int getBoardXOffset(int cellSize) {
+		return (getWidth() - (cellSize * numColumns)) / 2;
+	}
+	
+	// calculates the vertical board offset
+	private int getBoardYOffset(int cellSize) {
+		return(getHeight() - (cellSize * numRows)) / 2;
+	}
+	
 	// draws board cells, room names, players
 		@Override
 		protected void paintComponent(Graphics g) {
@@ -613,13 +628,9 @@ public class Board extends JPanel implements MouseListener {
 			}
 
 			// calculate square cell dimensions dynamically for window resizing
-			int cellWidth = getWidth() / numColumns;
-			int cellHeight = getHeight() / numRows;
-			int cellSize = Math.min(cellWidth, cellHeight);
-
-			// center the board inside the JPanel
-			int xOffset =(getWidth() -(cellSize * numColumns)) / 2;
-			int yOffset = (getHeight() - (cellSize * numRows)) / 2;
+			int cellSize = getCellSize();
+			int xOffset = getBoardXOffset(cellSize);
+			int yOffset = getBoardYOffset(cellSize);
 
 			// draw all board cells (walkways, rooms, closets, doorways)
 			for (int row= 0; row< numRows; row++) {
@@ -749,11 +760,9 @@ public class Board extends JPanel implements MouseListener {
 			}
 
 			// Use the exact same cellSize and offsets as paintComponent
-			int cellWidth= getWidth()/numColumns;
-			int cellHeight=getHeight()/numRows;
-			int cellSize=Math.min(cellWidth,cellHeight);
-			int xOffset = (getWidth()- (cellSize * numColumns)) / 2;
-			int yOffset = (getHeight()- (cellSize * numRows)) / 2;
+			int cellSize = getCellSize();
+			int xOffset = getBoardXOffset(cellSize);
+			int yOffset = getBoardYOffset(cellSize);
 
 			int clickedCol = (e.getX() - xOffset) / cellSize;
 			int clickedRow = (e.getY() - yOffset) / cellSize;
