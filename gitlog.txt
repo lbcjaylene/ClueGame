@@ -1,11 +1,23 @@
-commit 5b27e15415d785f26e6ebd716e8dae5e5f448be5
+commit ef00877a82b9c7aabb481165c57cd5e24ac17fe2
 Author: lbcjaylene <jayleneekhourn@gmail.com>
-Date:   Mon Nov 23 19:05:21 2026 -0700
+Date:   Fri Dec 4 21:02:20 2026 -0700
 
-    fixed the splash screen, connected the control panel to the board, and fixed player starting positions and movement
+    Refactored: Draw methods essential used the same code, so we shared the implementation by calling the first draw()
 
-commit 5dead3184f3af6b2a1a16a22ddc398e4c1b805e6
+commit 8b967b2ee5848bd58518fdd7f7b109d024ec28f2
+Author: lbcjaylene <jayleneekhourn@gmail.com>
+Date:   Fri Dec 4 20:59:12 2026 -0700
+
+    Refactored: Reduced duplicate code in paintComponent and mouseClicked by making helper methods for the calculations
+
+commit 96e1ff9b344e7265dc222e90bc77beecc8dbcb4d
 Author: Trisha Varadaraj <trisha_varadaraj@mines.edu>
-Date:   Mon Nov 23 14:39:45 2026 -0700
+Date:   Fri Dec 4 20:34:16 2026 -0700
 
-    Implrment the Splash Screen, next turn flow, and board mouse movement
+    Re-push
+
+commit b4d6985366a5073cf185a070881b317f3fb313ec
+Author: Trisha Varadaraj <trisha_varadaraj@mines.edu>
+Date:   Fri Dec 4 13:34:31 2026 -0700
+
+    Add design psducode For L022A Assignment.
