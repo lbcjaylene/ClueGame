@@ -166,14 +166,6 @@ public abstract class Player {
 
     // draws the player token on the board
     public void draw(Graphics g,int cellSize, int xOffset, int yOffset) {
-        int x= xOffset + (column * cellSize);
-        int y = yOffset + (row *cellSize);
-        int padding = Math.max(2, cellSize / 8);
-        int diameter = cellSize - 2 * padding;
-        g.setColor(convertColor(color));
-        g.fillOval(x + padding, y + padding, diameter, diameter);
-        g.setColor(Color.BLACK);
-        g.drawOval(x + padding, y + padding, diameter, diameter);
+        draw(g, cellSize, xOffset, yOffset, 0);
     }
 }
-
