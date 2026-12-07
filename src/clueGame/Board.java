@@ -229,6 +229,33 @@ public class Board extends JPanel implements MouseListener {
 	    );
 	}
 	
+	// allows the human to make an accusation before moving
+	public void makeHumanAccusation() {
+	    if (gameOver) {
+	        return;
+	    }
+
+	    // validate that it is the beginning of the human's turn
+	    if (!humanMustFinish || !(players.get(currentPlayerIndex) instanceof HumanPlayer)) {
+	        JOptionPane.showMessageDialog(
+	                this,
+	                "You can only make an accusation at the beginning of your turn.",
+	                "Invalid Accusation",
+	                JOptionPane.ERROR_MESSAGE);
+	        return;
+	    }
+	    SuggestionDialog dialog = new SuggestionDialog(
+	            null, deck, true);
+	    dialog.setVisible(true);
+	    Solution accusation = dialog.getSelection();
+
+	    // canceling an accusation does not end the turn
+	    if (accusation != null) {
+	        handleAccusation(accusation,
+	                players.get(currentPlayerIndex));
+	    }
+	}
+	
 	// moved the suggested player into the room of the suggestion
 	private void moveSuggestedPlayer(Solution suggestion, Player accuser) {
 		Room suggestedRoom = null;
@@ -796,7 +823,16 @@ public class Board extends JPanel implements MouseListener {
 			}
 
 			//  calculate possible targets from the player's current cell
+			// Calculate possible targets from the player's current cell
 			BoardCell startCell = getCell(currentPlayer.getRow(), currentPlayer.getColumn());
+
+			// use the room center for movement calculations
+			if (startCell.isRoom() && !startCell.isRoomCenter()) {
+			    Room room = getRoom(startCell);
+			    if (room != null && room.getCenterCell() != null) {
+			        startCell = room.getCenterCell();
+			    }
+			}
 			calcTargets(startCell, roll);
 
 			// handle Human vs. Computer turn
@@ -919,6 +955,17 @@ public class Board extends JPanel implements MouseListener {
 			setTargetsHighlight(false);
 			humanMustFinish = false;
 			repaint();
+
+			// prompt the human for a suggestion when entering a room
+			if (chosenTarget.isRoomCenter()) {
+			    SuggestionDialog dialog = new SuggestionDialog(
+			            chosenTarget.getRoomCard(), deck, false);
+			    dialog.setVisible(true);
+			    Solution suggestion = dialog.getSelection();
+			    if (suggestion != null) {
+			        handleSuggestion(suggestion, human);
+			    }
+			}
 		}
 
 		@Override public void mousePressed(MouseEvent e) {}

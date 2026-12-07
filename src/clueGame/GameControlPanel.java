@@ -75,6 +75,7 @@ public class GameControlPanel extends JPanel {
 
         // respond to NEXT! button clicks
         nextPlayerButton.addActionListener(e -> Board.getInstance().nextTurn());
+        makeAccusationButton.addActionListener( e -> Board.getInstance().makeHumanAccusation());
 
         // add all 4 sub-sections to the top panel from left to right
         panel.add(turnPanel);
