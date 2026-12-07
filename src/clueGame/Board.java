@@ -834,6 +834,14 @@ public class Board extends JPanel implements MouseListener {
 			    }
 			}
 			calcTargets(startCell, roll);
+			
+			// allow players moved by a suggestion to stay in their current room
+			if (currentPlayer.wasMovedBySuggestion() && startCell.isRoomCenter()) {
+			    targets.add(startCell);
+			}
+
+			// reset the flag after using it for this turn
+			currentPlayer.setMovedBySuggestion(false);
 
 			// handle Human vs. Computer turn
 			if (currentPlayer instanceof HumanPlayer) {
