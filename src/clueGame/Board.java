@@ -49,6 +49,7 @@ public class Board extends JPanel implements MouseListener {
     private boolean humanMustFinish = false;
     private Random rand = new Random();
     private static final boolean DEBUG_MODE = false;
+    private boolean gameOver = false;
 
     public void setControlPanel(GameControlPanel controlPanel) {
         this.controlPanel = controlPanel;
@@ -184,6 +185,48 @@ public class Board extends JPanel implements MouseListener {
 	        controlPanel.setGuessResult("No new clue");
 	    }
 	    return null;
+	}
+	
+	// creates and processes a computer player's suggestion
+	private void handleComputerSuggestion(ComputerPlayer cpu, BoardCell target) {
+	    Card roomCard = target.getRoomCard();
+	    Solution suggestion = cpu.createSuggestion(roomCard);
+	    if (suggestion == null) {
+	        return;
+	    }
+	    Card disprovedCard = handleSuggestion(suggestion, cpu);
+
+	    // save the suggestion for the next turn if nobody disproves it and the computer does not hold any of the suggested cards
+	    if (disprovedCard == null
+	            && !cpu.getHand().contains(suggestion.getRoom())
+	            && !cpu.getHand().contains(suggestion.getPerson())
+	            && !cpu.getHand().contains(suggestion.getWeapon())) {
+	        cpu.setPendingAccusation(suggestion);
+	    }
+	}
+	
+	// checks an accusation, displays the result, and ends the game
+	private void handleAccusation(Solution accusation, Player player) {
+	    boolean correct = checkAccusation(accusation);
+	    String message = player.getName() + " accused:\n"
+	        + "Person: " + accusation.getPerson().getCardName() + "\n"
+	        + "Room: " + accusation.getRoom().getCardName() + "\n"
+	        + "Weapon: " + accusation.getWeapon().getCardName() + "\n\n";
+	    if (correct) {
+	        message += player.getName() + " wins!";
+	    } else {
+	        message += player.getName() + " loses!";
+	    }
+	    gameOver = true;
+	    humanMustFinish = false;
+	    setTargetsHighlight(false);
+	    repaint();
+	    JOptionPane.showMessageDialog(
+	        this,
+	        message,
+	        "Game Over",
+	        JOptionPane.INFORMATION_MESSAGE
+	    );
 	}
 	
 	// moved the suggested player into the room of the suggestion
@@ -715,7 +758,9 @@ public class Board extends JPanel implements MouseListener {
 
 		// advances to the next player's turn (called after splash screen and on NEXT! click)
 		public void nextTurn() {
-			
+			if (gameOver) {
+				return;
+			}
 			// do not process a turn if no players are loaded
 			if (players.isEmpty()) {
 			    return;
@@ -732,21 +777,29 @@ public class Board extends JPanel implements MouseListener {
 				return;
 			}
 
-			// Advance to the next player in turn order
+			// advance to the next player in turn order
 			currentPlayerIndex= (currentPlayerIndex + 1) % players.size();
 			Player currentPlayer = players.get(currentPlayerIndex);
 
-			// Roll die (1-6) and update the control panel
+			// check whether the computer is ready to make an accusation
+			if (currentPlayer instanceof ComputerPlayer) {
+			    ComputerPlayer cpu = (ComputerPlayer) currentPlayer;
+			    if (cpu.isReadyToAccuse()) {
+			        handleAccusation(cpu.getPendingAccusation(), cpu);
+			        return;
+			    }
+			}
+			// roll die (1-6) and update the control panel
 			int roll = rand.nextInt(6) + 1;
 			if (controlPanel != null) {
 				controlPanel.setTurn(currentPlayer, roll);
 			}
 
-			//  Calculate possible targets from the player's current cell
+			//  calculate possible targets from the player's current cell
 			BoardCell startCell = getCell(currentPlayer.getRow(), currentPlayer.getColumn());
 			calcTargets(startCell, roll);
 
-			// Handle Human vs. Computer turn
+			// handle Human vs. Computer turn
 			if (currentPlayer instanceof HumanPlayer) {
 				if (targets.isEmpty()) {
 					JOptionPane.showMessageDialog(
@@ -763,13 +816,17 @@ public class Board extends JPanel implements MouseListener {
 				repaint();
 			} 
 			else {
-				// Computer player turn
-				if (!targets.isEmpty()) {
-					ComputerPlayer cpu = (ComputerPlayer) currentPlayer;
-					BoardCell target = cpu.selectTarget(targets);
-					movePlayer(cpu, target);
-				}
-				repaint();
+			    // computer player turn
+			    if (!targets.isEmpty()) {
+			        ComputerPlayer cpu = (ComputerPlayer) currentPlayer;
+			        BoardCell target = cpu.selectTarget(targets);
+			        movePlayer(cpu, target);
+			        // make a suggestion when entering a room
+			        if (target.isRoomCenter()) {
+			            handleComputerSuggestion(cpu, target);
+			        }
+			    }
+			    repaint();
 			}
 		}
 
