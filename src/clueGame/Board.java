@@ -106,23 +106,13 @@ public class Board extends JPanel implements MouseListener {
 				if (DEBUG_MODE) {
 					rand = new Random(42);
 				}
-				// initialize player positions and walkway occupancy
+				
+				// make starting walkways as occupied while preserving player positions from the file
 				for (Player p : players) {
-				    BoardCell startCell = getCell(p.getRow(), p.getColumn());
-
-				    // move players starting inside rooms to the room center
-				    if (startCell.isRoom()) {
-				        Room room = getRoom(startCell);
-
-				        if (room != null && room.getCenterCell() != null) {
-				            BoardCell center = room.getCenterCell();
-				            p.setRow(center.getRow());
-				            p.setColumn(center.getCol());
-				        }
-				    } else {
-				        // mark starting walkways as occupied
-				        startCell.setOccupied(true);
-				    }
+					BoardCell startCell = getCell(p.getRow(), p.getColumn());
+					if (!startCell.isRoom()) {
+						startCell.setOccupied(true);
+					}
 				}
 			}
 			
@@ -144,25 +134,86 @@ public class Board extends JPanel implements MouseListener {
 
 	// processes players in turn order (starting with player after accuser) to see if anyone can disprove a suggestion
 	public Card handleSuggestion(Solution suggestion, Player accuser) {
+
+	    // find the suggesting player in the turn order
+	    int accuserIndex = players.indexOf(accuser);
+	    if (accuserIndex == -1) {
+	        return null;
+	    }
+
+	    // move the suggested player and display the suggestion
+	    if (controlPanel != null) {
+	        moveSuggestedPlayer(suggestion, accuser);
+	        controlPanel.setGuess(
+	            suggestion.getPerson().getCardName() + ", " +
+	            suggestion.getRoom().getCardName() + ", " +
+	            suggestion.getWeapon().getCardName()
+	        );
+	    }
+
+	    // start with the next player and skip the suggesting player
+	    int numPlayers = players.size();
+	    for (int i = 1; i < numPlayers; i++) {
+	        int currentIndex = (accuserIndex + i) % numPlayers;
+	        Player player = players.get(currentIndex);
+	        Card disprovedCard = player.disproveSuggestion(suggestion);
+	        if (disprovedCard != null) {
+
+	            // update the suggesting player's known cards
+	            accuser.updateSeen(disprovedCard);
+
+	            // display the appropriate result
+	            if (controlPanel != null) {
+	                if (accuser instanceof HumanPlayer) {
+	                    controlPanel.setGuessResult(
+	                        disprovedCard.getCardName() +
+	                        " shown by " + player.getName()
+	                    );
+	                } else {
+	                    controlPanel.setGuessResult(
+	                        "Suggestion disproved by " + player.getName()
+	                    );
+	                }
+	            }
+	            return disprovedCard;
+	        }
+	    }
+
+	    // no player was able to disprove the suggestion
+	    if (controlPanel != null) {
+	        controlPanel.setGuessResult("No new clue");
+	    }
+	    return null;
+	}
+	
+	// moved the suggested player into the room of the suggestion
+	private void moveSuggestedPlayer(Solution suggestion, Player accuser) {
+		Room suggestedRoom = null;
 		
-		// finds the suggesting player in the turn order
-		int accuserIndex = players.indexOf(accuser);
-		if (accuserIndex == -1) {
-			return null;
-		}
-		
-		// starts with the next player and skips the suggesting player
-		int numPlayers = players.size();
-		for (int i = 1; i < numPlayers; i++) {
-			int currentIndex = (accuserIndex + i) % numPlayers;
-			Player player = players.get(currentIndex);
-			Card disprovedCard = player.disproveSuggestion(suggestion);
-			if (disprovedCard != null) {
-				return disprovedCard;
+		// find the room that matches the suggestion 
+		for (Room room : roomMap.values()) {
+			if (room.getName().equals(suggestion.getRoom().getCardName())) {
+				suggestedRoom = room;
+				break;
 			}
 		}
-		return null;
+		if (suggestedRoom == null || suggestedRoom.getCenterCell() == null) {
+			return;
+		}
+		
+		// find and move the suggested player
+		for (Player player : players) {
+			if (player.getName().equals(suggestion.getPerson().getCardName())) {
+				movePlayer(player, suggestedRoom.getCenterCell());
+				if (player != accuser) {
+					player.setMovedBySuggestion(true);
+				}
+				break;
+			}
+		}
+		repaint();
 	}
+	
 
 	// calculates the adjacency list for every cell on the board
 	public void calcAdjacencies() {
