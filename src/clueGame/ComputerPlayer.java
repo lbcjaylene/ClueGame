@@ -17,6 +17,7 @@ import java.util.Set;
 
 public class ComputerPlayer extends Player {
     private Random rand = new Random();
+    private Solution pendingAccusation;
 
     // constructor passes player info to the parent class
     public ComputerPlayer(String name, String color, int row, int column) {
@@ -74,5 +75,20 @@ public class ComputerPlayer extends Player {
 
         List<BoardCell> allTargets = new ArrayList<>(targets);
         return allTargets.get(rand.nextInt(allTargets.size()));
+    }
+    
+    // checks whether the computer is ready to accuse
+    public boolean isReadyToAccuse() {
+    	return pendingAccusation != null;
+    }
+    
+    // stores a potential accusation for the next turn
+    public void setPendingAccusation(Solution accusation) {
+    	pendingAccusation = accusation;
+    }
+    
+    // returns the computer's accusation
+    public Solution getPendingAccusation() {
+    	return pendingAccusation;
     }
 }

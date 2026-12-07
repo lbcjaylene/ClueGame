@@ -24,6 +24,7 @@ public abstract class Player {
     private String color;
     private int row;
     private int column;
+    private boolean movedBySuggestion = false;
 
     // cards currently in player's hand
     protected List<Card> hand = new ArrayList<>();
@@ -168,4 +169,15 @@ public abstract class Player {
     public void draw(Graphics g,int cellSize, int xOffset, int yOffset) {
         draw(g, cellSize, xOffset, yOffset, 0);
     }
+    
+    // checks whether the player was moved by a suggestion
+    public boolean wasMovedBySuggestion() {
+    	return movedBySuggestion;
+    }
+    
+    // updates whether the player was moved by a suggestion
+    public void setMovedBySuggestion(boolean movedBySuggestion) {
+    	this.movedBySuggestion = movedBySuggestion;
+    }
+    
 }
