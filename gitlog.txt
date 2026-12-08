@@ -1,23 +1,35 @@
-commit ef00877a82b9c7aabb481165c57cd5e24ac17fe2
+commit cd36ee9c67ccaf5727641ee837448ba703872021
 Author: lbcjaylene <jayleneekhourn@gmail.com>
-Date:   Fri Dec 4 21:02:20 2026 -0700
+Date:   Mon Dec 7 22:30:24 2026 -0700
 
-    Refactored: Draw methods essential used the same code, so we shared the implementation by calling the first draw()
+    finalized Known Cards panel and gameplay functionality
 
-commit 8b967b2ee5848bd58518fdd7f7b109d024ec28f2
+commit 3ffc9b86be8543292da30040627459b363325c27
+Author: Trisha Varadaraj <trisha_varadaraj@mines.edu>
+Date:   Mon Dec 7 21:56:47 2026 -0700
+
+    Update
+
+commit 8e7e4916dddc841526b99e9e83c4c1ebff5aac8a
 Author: lbcjaylene <jayleneekhourn@gmail.com>
-Date:   Fri Dec 4 20:59:12 2026 -0700
+Date:   Sun Dec 6 22:43:08 2026 -0700
 
-    Refactored: Reduced duplicate code in paintComponent and mouseClicked by making helper methods for the calculations
+    allow players moved by suggestion to remain in the room
 
-commit 96e1ff9b344e7265dc222e90bc77beecc8dbcb4d
-Author: Trisha Varadaraj <trisha_varadaraj@mines.edu>
-Date:   Fri Dec 4 20:34:16 2026 -0700
+commit 9d4067c91ba56305a3bdfefb03bf3b1552b6e5da
+Author: lbcjaylene <jayleneekhourn@gmail.com>
+Date:   Sun Dec 6 22:38:41 2026 -0700
 
-    Re-push
+    implemented suggestions and accusations and fixed the intial movement
 
-commit b4d6985366a5073cf185a070881b317f3fb313ec
-Author: Trisha Varadaraj <trisha_varadaraj@mines.edu>
-Date:   Fri Dec 4 13:34:31 2026 -0700
+commit b81977ae46fc6fb69b9120ed31ef46aaa8b17640
+Author: lbcjaylene <jayleneekhourn@gmail.com>
+Date:   Sun Dec 6 22:21:30 2026 -0700
 
-    Add design psducode For L022A Assignment.
+    implemented computer suggestions and accusation behavior
+
+commit a447058dd88eec11f6482e4875c8ad7ba9babd4c
+Author: lbcjaylene <jayleneekhourn@gmail.com>
+Date:   Sun Dec 6 22:10:48 2026 -0700
+
+    implement common suggestion handling and preserve starting positions
