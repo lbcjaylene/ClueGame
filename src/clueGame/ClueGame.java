@@ -29,6 +29,7 @@ public class ClueGame extends JFrame {
         board.setConfigFiles("ClueLayout.csv","ClueSetup.txt");
         board.initialize();
         board.deal();
+        
 
      // Configure JFrame window
         setTitle("Clue Game");

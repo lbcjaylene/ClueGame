@@ -58,6 +58,9 @@ public class Board extends JPanel implements MouseListener {
 	// setters and getters for testing
 	public void setCardPanel(CardsPanel cardPanel) {
 		this.cardPanel = cardPanel;
+		if (cardPanel != null) {
+	        cardPanel.updatePanels();
+	    }
 	}
 	// sets a known solution for testing accusations
 	public void setTheAnswer(Solution answer) { 
@@ -102,6 +105,7 @@ public class Board extends JPanel implements MouseListener {
 				// Reset turn state & mark initial player walkway positions as occupied
 				currentPlayerIndex = -1;
 				humanMustFinish = false;
+				gameOver = false;
 				
 				// clear movement data when starting a new game
 				targets.clear();
@@ -145,10 +149,13 @@ public class Board extends JPanel implements MouseListener {
 	        return null;
 	    }
 
-	    // move the suggested player and display the suggestion 
-	    moveSuggestedPlayer(suggestion, accuser);
+	    // move the suggested player when the board is initialized
+	    if (roomMap != null && grid != null) {
+	        moveSuggestedPlayer(suggestion, accuser);
+	    }
+
+	    // display the suggestion when the GUI is available
 	    if (controlPanel != null) {
-	        // moveSuggestedPlayer(suggestion, accuser);
 	        controlPanel.setGuess(
 	            suggestion.getPerson().getCardName() + ", " +
 	            suggestion.getRoom().getCardName() + ", " +
