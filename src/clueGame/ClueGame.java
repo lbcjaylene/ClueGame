@@ -41,7 +41,9 @@ public class ClueGame extends JFrame {
         
         // connect the control panel to the board
         board.setControlPanel(controlPanel);
+        board.setCardPanel(cardsPanel);
 
+        
         // Add panels to the JFrame
         add(board, BorderLayout.CENTER);
         add(controlPanel, BorderLayout.SOUTH);

@@ -15,6 +15,8 @@ import java.util.List;
 import javax.swing.border.TitledBorder;
 import java.awt.*;
 import java.util.ArrayList;
+import java.util.HashMap; 
+import java.util.Map;
 
 public class CardsPanel extends JPanel {
 
@@ -154,7 +156,76 @@ public class CardsPanel extends JPanel {
     public void setSeenWeapons(List<String> cards, List<Color> colors) {
         setSeenCardList(seenWeaponsPanel, cards, colors);
     }
+    public void updatePanels() {
+    	Board board = Board.getInstance();
+    	HumanPlayer human = null;
+    	for (Player p : board.getPlayers()) {
+    		if (p instanceof HumanPlayer) {
+    			human = (HumanPlayer) p;
+    			break;
+    		}
+    	}
+    	if (human == null) {
+    		return; 
+    	}
+    	// Map each card to player holding it 
+    	Map<Card, Color> cardOwnerColors = new HashMap<>();
+    	for (Player p : board.getPlayers()) {
+    		for (Card c : p.getHand()) {
+    			cardOwnerColors.put(c, p.getAwtColor());
+    		}
+    	} 
+    	List <String> handPeople = new ArrayList<>();
+    	List<String> handRooms = new ArrayList<>();
+    	List<String> handWeapons = new ArrayList<>(); 
+    	
+    	for (Card c : human.getHand()) { 
+    		switch (c.getCardType()) {
+    		case PERSON: 
+    			handPeople.add(c.getCardName());
+    			break;
+    		case ROOM: 
+    			handRooms.add(c.getCardName());
+    			break; 
+    		case WEAPON: 
+    			handWeapons.add(c.getCardName());
+    			break;
+    		}
+    	} 
+    	setHandCards(handPeople,handRooms, handWeapons); 
+    	
+    	// Sort Seen Cards exluding the ones already in Human's hands 
+    	List <String> seenPeople = new ArrayList<>(); 
+    	List<Color> seenPeopleColors = new ArrayList<>(); 
+    	List <String> seenRooms = new ArrayList<>();
+    	List<Color> seenRoomsColors = new ArrayList<>();
+    	List<String> seenWeapons = new ArrayList<>(); 
+    	List<Color> seenWeaponsColors = new ArrayList<>(); 
+    	for (Card c : human.getSeenCards()) {
+            if (human.getHand().contains(c)) {
+                continue;
+            }
+            Color ownerColor = cardOwnerColors.getOrDefault(c, Color.WHITE);
+            switch (c.getCardType()) {
+                case PERSON:
+                    seenPeople.add(c.getCardName());
+                    seenPeopleColors.add(ownerColor);
+                    break;
+                case ROOM:
+                    seenRooms.add(c.getCardName());
+                    seenRoomsColors.add(ownerColor);
+                    break;
+                case WEAPON:
+                    seenWeapons.add(c.getCardName());
+                    seenWeaponsColors.add(ownerColor);
+                    break;
+            }
+        }
 
+        setSeenPeople(seenPeople, seenPeopleColors);
+        setSeenRooms(seenRooms, seenRoomsColors);
+        setSeenWeapons(seenWeapons, seenWeaponsColors);
+    }
     // main method to test + preview GUI frame layout standalone
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {

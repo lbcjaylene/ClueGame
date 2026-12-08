@@ -50,12 +50,15 @@ public class Board extends JPanel implements MouseListener {
     private Random rand = new Random();
     private static final boolean DEBUG_MODE = false;
     private boolean gameOver = false;
-
+    private CardsPanel cardPanel; // NEW 
+    
     public void setControlPanel(GameControlPanel controlPanel) {
         this.controlPanel = controlPanel;
     }
 	// setters and getters for testing
-	
+	public void setCardPanel(CardsPanel cardPanel) {
+		this.cardPanel = cardPanel;
+	}
 	// sets a known solution for testing accusations
 	public void setTheAnswer(Solution answer) { 
 		this.solution = answer; 
@@ -142,9 +145,10 @@ public class Board extends JPanel implements MouseListener {
 	        return null;
 	    }
 
-	    // move the suggested player and display the suggestion
+	    // move the suggested player and display the suggestion 
+	    moveSuggestedPlayer(suggestion, accuser);
 	    if (controlPanel != null) {
-	        moveSuggestedPlayer(suggestion, accuser);
+	        // moveSuggestedPlayer(suggestion, accuser);
 	        controlPanel.setGuess(
 	            suggestion.getPerson().getCardName() + ", " +
 	            suggestion.getRoom().getCardName() + ", " +
@@ -162,6 +166,9 @@ public class Board extends JPanel implements MouseListener {
 
 	            // update the suggesting player's known cards
 	            accuser.updateSeen(disprovedCard);
+	            if (accuser instanceof HumanPlayer && cardPanel != null) {
+	            	cardPanel.updatePanels();
+	            }
 
 	            // display the appropriate result
 	            if (controlPanel != null) {
